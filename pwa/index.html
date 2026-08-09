@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis Cuentas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a73e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Cuentas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{ --azul:#1a73e8; --verde:#188038; --gris:#5f6368; --borde:#dadce0; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#1a73e8;
+    font-family:'Google Sans',Roboto,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+  #marco{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#f6f8fc}
+
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:26px;text-align:center;color:#fff;
+    background:linear-gradient(135deg,#1a73e8,#1b8f66 55%,#17a34a)}
+  .pantalla.oculta{display:none}
+  .logo{width:96px;height:96px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.28);margin-bottom:20px}
+  h1{font-size:22px;margin:0 0 6px;font-weight:700}
+  p{font-size:13.5px;opacity:.92;margin:0 0 22px;line-height:1.55;max-width:330px}
+  .caja{background:#fff;border-radius:20px;padding:22px 20px;width:100%;max-width:340px;
+    color:#202124;box-shadow:0 8px 30px rgba(0,0,0,.22);text-align:left}
+  label{display:block;font-size:11px;font-weight:700;color:var(--gris);
+    text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  input{width:100%;padding:12px;border:1.5px solid var(--borde);border-radius:11px;
+    font-size:13px;font-family:inherit;outline:none;color:#202124}
+  input:focus{border-color:var(--azul);box-shadow:0 0 0 3px #e8f0fe}
+  button{width:100%;margin-top:13px;padding:14px;font-size:15px;font-weight:700;border:none;
+    border-radius:13px;background:var(--azul);color:#fff;font-family:inherit;cursor:pointer}
+  button.sec{background:#eceff1;color:var(--gris);font-weight:600;font-size:13px;padding:11px;margin-top:8px}
+  .ayuda{font-size:11.5px;color:var(--gris);line-height:1.6;margin-top:14px}
+  .error{color:#c5221f;font-size:12.5px;margin-top:10px;min-height:16px;font-weight:600}
+  .spin{width:34px;height:34px;border:3.5px solid rgba(255,255,255,.35);border-top-color:#fff;
+    border-radius:50%;animation:gira .8s linear infinite;margin-bottom:14px}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  #ajustes{position:fixed;right:12px;bottom:12px;width:40px;height:40px;border-radius:50%;
+    background:rgba(32,33,36,.55);color:#fff;border:none;font-size:17px;display:none;
+    align-items:center;justify-content:center;z-index:9;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+
+<!-- La app real, servida por Apps Script -->
+<iframe id="marco" allow="camera *; clipboard-read; clipboard-write"></iframe>
+<button id="ajustes" title="Cambiar enlace">⚙️</button>
+
+<!-- Cargando -->
+<div class="pantalla" id="pCargando">
+  <div class="spin"></div>
+  <p style="margin:0">Abriendo tus cuentas…</p>
+</div>
+
+<!-- Configuración inicial -->
+<div class="pantalla oculta" id="pConfig">
+  <img src="./icon-192.png" class="logo" alt="">
+  <h1>Mis Cuentas</h1>
+  <p>Solo una vez: pega el enlace de tu app para conectarla.</p>
+  <div class="caja">
+    <label for="url">Enlace de la app</label>
+    <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+           placeholder="https://script.google.com/macros/s/…/exec?k=…">
+    <button onclick="guardar()">Conectar</button>
+    <div class="error" id="err"></div>
+    <div class="ayuda">
+      Lo sacas de tu Google Sheet:<br>
+      menú <b>💰 Cuentas Personales → 📱 Abrir la app en el celular</b>, y ahí copias el enlace.<br><br>
+      Se guarda solo en este teléfono. No viaja a ningún lado.
+    </div>
+  </div>
+</div>
+
+<script>
+var CLAVE = 'misCuentasUrl';
+
+function esValida(u) {
+  return /^https:\/\/script\.google\.com\/macros\/(u\/\d+\/)?s\/[A-Za-z0-9_-]{20,}\/exec/.test(u);
+}
+
+function abrir(url) {
+  var f = document.getElementById('marco');
+  f.src = url;
+  f.onload = function () {
+    document.getElementById('pCargando').classList.add('oculta');
+    f.style.display = 'block';
+    document.getElementById('ajustes').style.display = 'flex';
+  };
+  // Si Apps Script no responde, no dejamos la pantalla de carga eterna
+  setTimeout(function () {
+    if (getComputedStyle(f).display === 'none') {
+      document.getElementById('pCargando').classList.add('oculta');
+      f.style.display = 'block';
+      document.getElementById('ajustes').style.display = 'flex';
+    }
+  }, 12000);
+}
+
+function guardar() {
+  var u = document.getElementById('url').value.trim();
+  var e = document.getElementById('err');
+  if (!esValida(u)) {
+    e.textContent = 'Ese enlace no parece el de tu app. Debe empezar por https://script.google.com/macros/ y llevar /exec.';
+    return;
+  }
+  e.textContent = '';
+  localStorage.setItem(CLAVE, u);
+  document.getElementById('pConfig').classList.add('oculta');
+  document.getElementById('pCargando').classList.remove('oculta');
+  abrir(u);
+}
+
+document.getElementById('ajustes').onclick = function () {
+  var actual = localStorage.getItem(CLAVE) || '';
+  if (!confirm('¿Cambiar el enlace de la app?')) return;
+  localStorage.removeItem(CLAVE);
+  document.getElementById('url').value = actual;
+  document.getElementById('marco').style.display = 'none';
+  this.style.display = 'none';
+  document.getElementById('pConfig').classList.remove('oculta');
+};
+
+document.getElementById('url').addEventListener('keydown', function (ev) {
+  if (ev.key === 'Enter') guardar();
+});
+
+(function () {
+  var guardada = localStorage.getItem(CLAVE);
+  if (guardada && esValida(guardada)) {
+    abrir(guardada);
+  } else {
+    document.getElementById('pCargando').classList.add('oculta');
+    document.getElementById('pConfig').classList.remove('oculta');
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { });
+    });
+  }
+})();
+</script>
+</body>
+</html>

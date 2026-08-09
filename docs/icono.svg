@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%"   stop-color="#1a73e8"/>
+      <stop offset="55%"  stop-color="#1b8f66"/>
+      <stop offset="100%" stop-color="#17a34a"/>
+    </linearGradient>
+    <linearGradient id="brillo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#ffffff" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="114" ry="114" fill="url(#g)"/>
+  <rect width="512" height="512" rx="114" ry="114" fill="url(#brillo)"/>
+
+  <!-- barras ascendentes, sutiles -->
+  <g fill="#ffffff" opacity="0.26">
+    <rect x="330" y="322" width="42" height="96"  rx="16"/>
+    <rect x="390" y="262" width="42" height="156" rx="16"/>
+  </g>
+
+  <!-- signo de peso, centrado en x=205 -->
+  <g fill="#ffffff">
+    <rect x="188" y="70" width="34" height="372" rx="17"/>
+    <path d="M205 122c-64 0-107 35-107 87 0 49 34 74 99 87 45 9 61 21 61 44 0 26-25 41-67 41-34 0-62-10-87-28l-23 57c30 23 68 34 111 34 69 0 113-36 113-90 0-51-35-75-101-88-44-9-59-20-59-41 0-24 21-38 61-38 29 0 55 7 76 21l22-56c-28-18-62-26-99-26z"/>
+    <rect x="188" y="70" width="34" height="372" rx="17"/>
+  </g>
+</svg>
